@@ -1,9 +1,28 @@
-# 
-# docker-compose.yml — определяет сервисы для разработки и тестирования.
+services:
+  mysql-db:
+    image: mysql:8.0.44-debian
+    container_name: bank-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: 123
+      MYSQL_DATABASE: bank_app_db2
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
 
-Что нужно сделать:
-  - Настроить сервисы для:
-      - PostgreSQL (или MySQL) с начальной базой.
-      - Приложения Spring Boot (если нужно).
-  - Открыть нужные порты (например, 5432, 8080).
-  - Настроить volume для хранения данных БД.
+  bank-app:
+    build: .
+    container_name: bank-rest-app
+    ports:
+      - "8080:8080"
+    depends_on:
+      - mysql-db
+    restart: unless-stopped
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql-db:3306/bank_app_db2?useSSL=false&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: "123"
+
+volumes:
+  mysql-data:
